@@ -2,6 +2,29 @@
   var STORAGE_KEY = "foodmap_comments";
   var SCHOOL_KEY = "foodmap_school";
   var TOWN_KEY = "foodmap_town";
+  var MERCHANT_RESTAURANT_KEY = "foodmap_merchant_restaurant";
+  var FIVE_MIN_MS = 5 * 60 * 1000;
+
+  function getTimeSlot() {
+    return Math.floor(Date.now() / FIVE_MIN_MS);
+  }
+
+  function getCheckinCodeForSlot(restaurantId, slot) {
+    var idNum = parseInt(String(restaurantId).replace(/\D/g, ""), 10) || 0;
+    var n = (idNum * 31 + (slot % 10000)) % 10000;
+    return "D" + String(n).padStart(4, "0");
+  }
+
+  function getCheckinCode(restaurantId) {
+    return getCheckinCodeForSlot(restaurantId, getTimeSlot());
+  }
+
+  function validateCheckinCode(restaurantId, userInput) {
+    if (!userInput || !restaurantId) return false;
+    var trimmed = String(userInput).trim().toUpperCase();
+    var slot = getTimeSlot();
+    return trimmed === getCheckinCodeForSlot(restaurantId, slot) || trimmed === getCheckinCodeForSlot(restaurantId, slot - 1);
+  }
 
   function getSchool() {
     return localStorage.getItem(SCHOOL_KEY) || "";
@@ -138,6 +161,7 @@
     if (view) view.classList.add("active");
     if (link) link.classList.add("active");
     hideMapPopup();
+    if (viewId === "merchant") renderMerchantView();
   }
 
   function hideMapPopup() {
@@ -416,6 +440,8 @@
     setCommentStars(5);
     fillCommentSchoolSelect();
     setCommentSchool(getSchool());
+    var codeErr = document.getElementById("comment-code-error");
+    if (codeErr) { codeErr.style.display = "none"; codeErr.textContent = ""; }
     renderCommentList(id);
     switchView("detail");
   }
@@ -666,7 +692,11 @@
     "简单易用 · 无需登录，打开即用",
     "活人评论 · 每个大学城都能看到同学的真实点评",
     "觅食地图：真实、简单、无需登录",
-    "凭本页到店 · 享学生专享优惠"
+    "凭本页到店 · 享学生专享优惠",
+    "动态打卡码 · 到店消费后可评论，真实有据",
+    "凭动态码评论 · 防刷评，保证真实",
+    "打卡码 5 分钟更新 · 评论更真实",
+    "保证真实 · 动态码验证到店，拒绝刷评"
   ];
 
   function startNotifyRotation() {
@@ -677,6 +707,95 @@
       i = (i + 1) % NOTIFY_MESSAGES.length;
       el.textContent = NOTIFY_MESSAGES[i];
     }, 4500);
+  }
+
+  function getMerchantRestaurantId() {
+    return localStorage.getItem(MERCHANT_RESTAURANT_KEY) || "";
+  }
+
+  function setMerchantRestaurantId(id) {
+    localStorage.setItem(MERCHANT_RESTAURANT_KEY, id || "");
+  }
+
+  var merchantCodeTimer = null;
+
+  function renderMerchantView() {
+    var selectWrap = document.getElementById("merchant-select-wrap");
+    var codeWrap = document.getElementById("merchant-code-wrap");
+    var storeNameEl = document.getElementById("merchant-store-name");
+    var codeValueEl = document.getElementById("merchant-code-value");
+    var selectEl = document.getElementById("merchant-restaurant-select");
+    if (!selectWrap || !codeWrap) return;
+
+    function fillMerchantSelect() {
+      if (!selectEl || typeof RESTAURANTS === "undefined") return;
+      selectEl.innerHTML = '<option value="">请选择店铺</option>';
+      RESTAURANTS.forEach(function (r) {
+        var opt = document.createElement("option");
+        opt.value = r.id;
+        opt.textContent = r.name;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    function showCodePanel(restaurantId) {
+      var r = RESTAURANTS.find(function (x) { return x.id === restaurantId; });
+      if (!r) return;
+      selectWrap.style.display = "none";
+      codeWrap.style.display = "block";
+      if (storeNameEl) storeNameEl.textContent = r.name;
+      function updateCode() {
+        if (codeValueEl) codeValueEl.textContent = getCheckinCode(restaurantId);
+      }
+      updateCode();
+      if (merchantCodeTimer) clearInterval(merchantCodeTimer);
+      merchantCodeTimer = setInterval(updateCode, 60 * 1000);
+    }
+
+    var currentId = getMerchantRestaurantId();
+    if (currentId && RESTAURANTS.some(function (r) { return r.id === currentId; })) {
+      selectWrap.style.display = "none";
+      codeWrap.style.display = "block";
+      if (storeNameEl) {
+        var r = RESTAURANTS.find(function (x) { return x.id === currentId; });
+        if (r) storeNameEl.textContent = r.name;
+      }
+      if (codeValueEl) codeValueEl.textContent = getCheckinCode(currentId);
+      if (merchantCodeTimer) clearInterval(merchantCodeTimer);
+      merchantCodeTimer = setInterval(function () {
+        if (codeValueEl) codeValueEl.textContent = getCheckinCode(currentId);
+      }, 60 * 1000);
+    } else {
+      fillMerchantSelect();
+      selectWrap.style.display = "block";
+      codeWrap.style.display = "none";
+      if (merchantCodeTimer) { clearInterval(merchantCodeTimer); merchantCodeTimer = null; }
+    }
+  }
+
+  function bindMerchantView() {
+    var linkMerchant = document.getElementById("link-merchant");
+    var backMerchant = document.getElementById("back-from-merchant");
+    var confirmBtn = document.getElementById("merchant-confirm-btn");
+    var changeBtn = document.getElementById("merchant-change-store");
+    var selectEl = document.getElementById("merchant-restaurant-select");
+    if (linkMerchant) linkMerchant.addEventListener("click", function (e) { e.preventDefault(); switchView("merchant"); });
+    if (backMerchant) backMerchant.addEventListener("click", function (e) { e.preventDefault(); switchView("home"); });
+    if (confirmBtn && selectEl) {
+      confirmBtn.addEventListener("click", function () {
+        var id = (selectEl.value || "").trim();
+        if (!id) return;
+        setMerchantRestaurantId(id);
+        renderMerchantView();
+      });
+    }
+    if (changeBtn) {
+      changeBtn.addEventListener("click", function () {
+        setMerchantRestaurantId("");
+        if (merchantCodeTimer) { clearInterval(merchantCodeTimer); merchantCodeTimer = null; }
+        renderMerchantView();
+      });
+    }
   }
 
   function init() {
@@ -690,6 +809,7 @@
     renderMapPins();
     setupMapZoomPan();
     startNotifyRotation();
+    bindMerchantView();
 
     document.getElementById("back-from-detail").addEventListener("click", function () {
       switchView("home");
@@ -708,9 +828,19 @@
       var text = document.getElementById("comment-text").value.trim();
       var rating = getCommentStars();
       var school = getCommentSchool();
+      var codeInput = document.getElementById("comment-checkin-code");
+      var code = codeInput ? codeInput.value.trim() : "";
       if (!id || !text) return;
+      if (!validateCheckinCode(id, code)) {
+        var errEl = document.getElementById("comment-code-error");
+        if (errEl) { errEl.textContent = "验证码错误或已过期，请向商家索取当前码（5分钟内有效）"; errEl.style.display = "block"; }
+        return;
+      }
+      var errEl2 = document.getElementById("comment-code-error");
+      if (errEl2) errEl2.style.display = "none";
       addComment(id, nickname, text, rating, school);
       document.getElementById("comment-text").value = "";
+      if (codeInput) codeInput.value = "";
       setCommentStars(5);
       renderCommentList(id);
     });

@@ -18,9 +18,12 @@
         </span>
         <span class="topnav-version" id="town-version">真的好吃大学城版</span>
       </div>
-      <div class="town-picker-wrap" id="town-picker-wrap">
-        <button type="button" class="town-picker-btn" id="town-picker-btn" aria-haspopup="listbox" aria-expanded="false">大学城</button>
-        <div class="town-dropdown glass" id="town-dropdown" role="listbox" hidden></div>
+      <div class="topnav-right">
+        <a href="#" class="topnav-mode-link" id="link-merchant">商家端</a>
+        <div class="town-picker-wrap" id="town-picker-wrap">
+          <button type="button" class="town-picker-btn" id="town-picker-btn" aria-haspopup="listbox" aria-expanded="false">大学城</button>
+          <div class="town-dropdown glass" id="town-dropdown" role="listbox" hidden></div>
+        </div>
       </div>
     </header>
 
@@ -34,7 +37,7 @@
           <div class="hero-title-row">
             <h1 class="welcome welcome-hero">发现周边好味 <span class="welcome-emoji">😋</span></h1>
             <div class="hero-search-wrap">
-              <input type="search" class="hero-search" id="hero-search" placeholder="搜索餐厅、菜系或输入最高预算（如 30）" aria-label="搜索餐厅、按价格筛选" autocomplete="off" />
+              <input type="search" class="hero-search" id="hero-search" placeholder="餐厅、菜系、预算" aria-label="搜索餐厅、按价格筛选" autocomplete="off" />
               <button type="button" class="hero-search-btn" id="hero-search-btn" aria-label="搜索">搜索</button>
               <div class="search-results-panel glass" id="search-results-panel" aria-label="搜索结果" hidden>
                 <div class="search-results-inner" id="search-results-inner"></div>
@@ -99,6 +102,11 @@
               </div>
               <span class="rating-value" id="rating-value">5</span><span>分</span>
             </div>
+            <div class="comment-checkin-wrap">
+              <label class="comment-school-label">到店验证码</label>
+              <input type="text" class="input-checkin-code" id="comment-checkin-code" placeholder="消费后商家告知，5分钟内有效" maxlength="10" autocomplete="off" />
+              <p class="comment-code-error" id="comment-code-error" style="display:none;"></p>
+            </div>
             <textarea class="input-comment" id="comment-text" placeholder="写下你的评价..." rows="3" required></textarea>
             <button type="submit" class="btn-submit">发布</button>
           </form>
@@ -112,6 +120,29 @@
         </header>
         <div class="comments-standalone glass" id="comments-standalone">
           <div class="comment-list" id="global-comment-list"></div>
+        </div>
+      </section>
+
+      <section id="view-merchant" class="view">
+        <header class="main-header merchant-header">
+          <h1 class="welcome">商家端</h1>
+          <a href="#" class="back-btn" id="back-from-merchant">返回用户版</a>
+        </header>
+        <div class="merchant-panel glass" id="merchant-panel">
+          <div class="merchant-select-wrap" id="merchant-select-wrap">
+            <p class="merchant-hint">请选择您的店铺（仅可查看本店到店码）</p>
+            <select class="merchant-restaurant-select" id="merchant-restaurant-select" aria-label="选择您的店铺">
+              <option value="">请选择店铺</option>
+            </select>
+            <button type="button" class="btn-submit" id="merchant-confirm-btn">进入</button>
+          </div>
+          <div class="merchant-code-wrap" id="merchant-code-wrap" style="display:none;">
+            <p class="merchant-store-name" id="merchant-store-name"></p>
+            <p class="merchant-code-label">当前到店打卡码（5 分钟内有效）</p>
+            <p class="merchant-code-value" id="merchant-code-value"></p>
+            <p class="merchant-code-hint">顾客消费后凭此码在 5 分钟内可发表评论；码每 5 分钟自动更新。</p>
+            <button type="button" class="btn-submit" id="merchant-change-store">更换店铺</button>
+          </div>
         </div>
       </section>
     </main>

@@ -126,6 +126,22 @@ body {
   color: var(--color-accent);
 }
 
+.topnav-right {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.topnav-mode-link {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  text-decoration: none;
+}
+
+.topnav-mode-link:hover {
+  color: var(--color-accent);
+}
+
 .topnav-brand {
   background: transparent;
   backdrop-filter: none;
@@ -1097,6 +1113,98 @@ body {
   min-width: 140px;
   background: #fff;
   cursor: pointer;
+}
+
+.comment-checkin-wrap {
+  margin-top: 0.75rem;
+}
+
+.comment-checkin-wrap .comment-school-label {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.input-checkin-code {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  font-size: 0.9rem;
+  width: 100%;
+  max-width: 200px;
+  letter-spacing: 0.1em;
+}
+
+.comment-code-error {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  color: #c62828;
+}
+
+/* 商家端：仅见自家餐厅 + 当前到店码 */
+.merchant-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.merchant-panel {
+  padding: 1.5rem;
+}
+
+.merchant-select-wrap {
+  max-width: 320px;
+}
+
+.merchant-hint {
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.merchant-restaurant-select {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+  background: #fff;
+  cursor: pointer;
+}
+
+.merchant-code-wrap .merchant-store-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 1rem;
+  color: var(--color-text);
+}
+
+.merchant-code-label {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  margin: 0 0 0.35rem;
+}
+
+.merchant-code-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--color-accent);
+  margin: 0 0 1rem;
+  font-family: ui-monospace, monospace;
+}
+
+.merchant-code-hint {
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+.merchant-code-wrap .btn-submit {
+  margin-top: 0.5rem;
 }
 
 .comment-rating-wrap {
