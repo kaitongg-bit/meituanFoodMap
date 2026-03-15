@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>觅食地图 · 真的好吃大学城版</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topnav topnav-brand">
+      <div class="topnav-left">
+        <span class="hero-logo-text" aria-label="觅食地图">
+          <span class="hero-char">觅</span><span class="hero-char">食</span><span class="hero-char">地</span><span class="hero-char">图</span>
+        </span>
+        <span class="topnav-version" id="town-version">真的好吃大学城版</span>
+      </div>
+      <div class="town-picker-wrap" id="town-picker-wrap">
+        <button type="button" class="town-picker-btn" id="town-picker-btn" aria-haspopup="listbox" aria-expanded="false">大学城</button>
+        <div class="town-dropdown glass" id="town-dropdown" role="listbox" hidden></div>
+      </div>
+    </header>
+
+    <div class="dynamic-island" aria-live="polite">
+      <span class="dynamic-island-text" id="dynamic-island-text">学生专享 · 凭觅食地图到店享学生专享优惠</span>
+    </div>
+
+    <main class="main">
+      <section id="view-home" class="view active">
+        <header class="main-header hero-header">
+          <div class="hero-title-row">
+            <h1 class="welcome welcome-hero">发现周边好味 <span class="welcome-emoji">😋</span></h1>
+            <div class="hero-search-wrap">
+              <input type="search" class="hero-search" id="hero-search" placeholder="搜索餐厅、菜系或输入最高预算（如 30）" aria-label="搜索餐厅、按价格筛选" autocomplete="off" />
+              <button type="button" class="hero-search-btn" id="hero-search-btn" aria-label="搜索">搜索</button>
+              <div class="search-results-panel glass" id="search-results-panel" aria-label="搜索结果" hidden>
+                <div class="search-results-inner" id="search-results-inner"></div>
+              </div>
+            </div>
+          </div>
+        </header>
+        <div class="map-section">
+          <div class="map-wrapper glass">
+            <div class="map-controls">
+              <button type="button" class="map-btn" id="zoom-in" aria-label="放大">+</button>
+              <button type="button" class="map-btn" id="zoom-out" aria-label="缩小">−</button>
+            </div>
+            <div class="map-container" id="map-container">
+              <div class="map-inner" id="map-inner">
+                <img src="assets/university-town-map.png" alt="大学城区域图" class="pseudo-map" id="pseudo-map" onerror="this.onerror=null;this.src='assets/map.svg';" />
+                <div class="map-pins" id="map-pins"></div>
+              </div>
+            </div>
+            <div class="map-popup glass" id="map-popup">
+              <div class="map-popup-inner" id="map-popup-inner"></div>
+            </div>
+          </div>
+        </div>
+        <div class="categories-section">
+          <div class="categories glass" id="categories"></div>
+        </div>
+        <div class="list-section">
+          <div class="list-section-header">
+            <h2 class="list-title">周边餐厅</h2>
+            <div class="school-picker" id="school-picker"></div>
+          </div>
+          <div class="restaurant-grid" id="restaurant-list"></div>
+        </div>
+      </section>
+
+      <section id="view-detail" class="view">
+        <header class="main-header">
+          <button type="button" class="back-btn" id="back-from-detail">← 返回</button>
+        </header>
+        <div class="detail-content glass" id="detail-content"></div>
+        <div class="detail-comments glass" id="detail-comments">
+          <h3>评论与打分</h3>
+          <form class="comment-form" id="comment-form">
+            <div class="comment-form-row">
+              <input type="text" class="input-nickname" id="comment-nickname" placeholder="昵称（选填）" maxlength="20" />
+              <div class="comment-school-wrap">
+                <label class="comment-school-label">学校</label>
+                <select class="input-school" id="comment-school" aria-label="选择学校">
+                  <option value="">请选择学校</option>
+                </select>
+              </div>
+            </div>
+            <div class="comment-rating-wrap">
+              <span class="rating-label">评分</span>
+              <div class="star-rating" id="comment-stars" aria-label="1-5星">
+                <button type="button" class="star" data-value="1" aria-label="1星">★</button>
+                <button type="button" class="star" data-value="2" aria-label="2星">★</button>
+                <button type="button" class="star" data-value="3" aria-label="3星">★</button>
+                <button type="button" class="star" data-value="4" aria-label="4星">★</button>
+                <button type="button" class="star" data-value="5" aria-label="5星">★</button>
+              </div>
+              <span class="rating-value" id="rating-value">5</span><span>分</span>
+            </div>
+            <textarea class="input-comment" id="comment-text" placeholder="写下你的评价..." rows="3" required></textarea>
+            <button type="submit" class="btn-submit">发布</button>
+          </form>
+          <div class="comment-list" id="comment-list"></div>
+        </div>
+      </section>
+
+      <section id="view-comments" class="view">
+        <header class="main-header">
+          <h1 class="welcome">最新评论</h1>
+        </header>
+        <div class="comments-standalone glass" id="comments-standalone">
+          <div class="comment-list" id="global-comment-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="data/restaurants.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
